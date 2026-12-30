@@ -126,18 +126,18 @@ export class BackgroundConfig {
   private static async copyToSandbox(context: common.Context, sourceUri: string): Promise<string> {
     const bgDir = context.filesDir + '/' + BG_DIR;
     try {
-      fileIo.mkdirSync(bgDir, true);
+      await fileIo.mkdir(bgDir, true);
     } catch (e) {
       // 目录已存在时忽略错误
     }
 
     let resFile: fileIo.File | undefined;
     try {
-      resFile = fileIo.openSync(sourceUri, fileIo.OpenMode.READ_ONLY);
+      resFile = await fileIo.open(sourceUri, fileIo.OpenMode.READ_ONLY);
       const fileName = `bg_${Date.now()}.jpg`;
       const destPath = bgDir + '/' + fileName;
 
-      fileIo.copyFileSync(resFile.fd, destPath);
+      await fileIo.copyFile(resFile.fd, destPath);
 
       // 加上 file:// 前缀，确保Image组件能正确识别沙箱路径
       return 'file://' + destPath;
@@ -148,7 +148,7 @@ export class BackgroundConfig {
     } finally {
       if (resFile !== undefined) {
         try {
-          fileIo.closeSync(resFile);
+          await fileIo.close(resFile);
         } catch (e) {
           console.warn('[BackgroundConfig] close file failed', e);
         }
